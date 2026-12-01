@@ -10,6 +10,18 @@ class h2_hpack
 	typedef unsigned int uint;
 	binTree<uint>::Enc enc;
 	binTree<uint>::Dec dec;
+
+	std::size_t encoded_size(std::string_view s) const
+	{
+		std::size_t nsz = 7;
+		for (const char c : s)
+		{
+			uint_fast8_t sz = 0;
+			enc.get_csize(c, sz);
+			nsz += sz;
+		}
+		return nsz >> 3;
+	}
 public:
 	h2_hpack()
 	{
@@ -117,16 +129,14 @@ public:
 
 	void string_encode_h(std::string_view s, byteWriter &bw) const
 	{
-		std::vector<uint8_t> v;
-		bw_vector w(v);
-		bitWriterR wb(w);
+		const std::size_t nsz = encoded_size(s);
+		int_encode(1, static_cast<uint_fast32_t>(nsz), 7, bw);
+		bitWriterR wb(bw);
 		for (const char c : s)
 		{
 			enc.write(c, wb);
 		}
 		wb.pad1();
-		int_encode(1, static_cast<uint_fast32_t>(v.size()), 7, bw);
-		bw.writeN(v.data(), v.size());
 	}
 };
 
@@ -336,9 +346,8 @@ public:
 				sz -= rsz;
 			}
 
-			uint_fast32_t frlen = buf[0];
-			frlen = (frlen << 8) | buf[1];
-			frlen = (frlen << 8) | buf[2];
+			uint_fast32_t frlen;
+			bconv<1, endianness::BE>::pack(buf.data(), 3, frlen);
 			frlen += hdr_size;
 			if(buf.size() < frlen)
 			{

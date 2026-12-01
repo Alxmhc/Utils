@@ -117,6 +117,15 @@ struct binTree
 			return true;
 		}
 
+		bool get_csize(const T &v, uint_fast8_t &bsz) const
+		{
+			const auto e = mp.find(v);
+			if (e == mp.cend())
+				return false;
+			bsz = e->second.second;
+			return true;
+		}
+
 		bool write(const T &v, bitWriterL &bw) const
 		{
 			const auto e = mp.find(v);
