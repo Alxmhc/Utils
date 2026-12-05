@@ -177,6 +177,15 @@ struct bconv<SZ, endianness::BE>
 	}
 };
 
+static void tabl_4(uint32_t &c, const uint8_t* tbl)
+{
+	uint8_t* t = reinterpret_cast<uint8_t*>(&c);
+	t[0] = tbl[t[0]];
+	t[1] = tbl[t[1]];
+	t[2] = tbl[t[2]];
+	t[3] = tbl[t[3]];
+}
+
 namespace conv
 {
 	template<unsigned char SZ, endianness E>

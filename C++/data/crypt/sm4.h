@@ -9,26 +9,15 @@ namespace crypt
 	//key sz = 16
 	class SM4
 	{
-		static void sb(uint32_t &c)
-		{
-			uint8_t t[4];
-			bconv<1, endianness::LE>::unpack(c, 4, t);
-			t[0] = Sbox[t[0]];
-			t[1] = Sbox[t[1]];
-			t[2] = Sbox[t[2]];
-			t[3] = Sbox[t[3]];
-			bconv<1, endianness::LE>::pack(t, 4, c);
-		}
-
 		static uint32_t kg(uint32_t c)
 		{
-			sb(c);
+			tabl_4(c, Sbox);
 			return c ^ rotl(c, 13) ^ rotl(c, 23);
 		}
 
 		static uint32_t cr(uint32_t c)
 		{
-			sb(c);
+			tabl_4(c, Sbox);
 			return c ^ rotl(c, 2) ^ rotl(c, 10) ^ rotl(c, 18) ^ rotl(c, 24);
 		}
 

@@ -168,7 +168,7 @@ class HTTP2
 
 		void addFld(const std::string &name, const std::string &val)
 		{
-			tbl.emplace_front(field(name, val));
+			tbl.emplace_front(name, val);
 			if(tbl.size() > msz)
 			{
 				tbl.resize(msz);
@@ -382,6 +382,14 @@ public:
 		bool h_fin, d_fin;
 
 		pack() : h_fin(false), d_fin(false) {}
+
+		void clear()
+		{
+			hdr.clear();
+			bd.clear();
+			h_fin = false;
+			d_fin = false;
+		}
 	};
 
 	bool frame_decode(const frame &fr, pack* p)
