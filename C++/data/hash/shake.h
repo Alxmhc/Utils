@@ -18,10 +18,7 @@ namespace hash
 				r += this->block_size;
 				sz -= this->block_size;
 			}
-			if (sz != 0)
-			{
-				this->Fin(r, static_cast<uint_fast8_t>(sz));
-			}
+			this->Fin(r, static_cast<uint_fast8_t>(sz));
 			this->Init();
 		}
 	};
